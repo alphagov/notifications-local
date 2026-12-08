@@ -150,6 +150,10 @@ services:
     container_name: notify-admin
     volumes:
       - ../notifications-admin:/home/vcap/app
+      # The repo bind mount would hide the Linux node_modules baked into the
+      # image with the macOS install from the host. `npm run build` then
+      # deletes app/static and cannot recreate main.css.
+      - admin_node_modules:/home/vcap/app/node_modules
       - ../notifications-utils:/home/vcap/utils
       - ./docker/zscaler-fix:/opt/zscaler-fix:ro
     build:
@@ -386,3 +390,6 @@ networks:
   db:
   redis:
   apps:
+
+volumes:
+  admin_node_modules:
