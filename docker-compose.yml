@@ -145,6 +145,30 @@ services:
       db:
       apps:
 
+  notify-api-db-streamer:
+    image: notifications-api
+    container_name: notify-api-db-streamer
+    volumes:
+      - ../notifications-api:/home/vcap/app
+      - ../notifications-utils:/home/vcap/utils
+      - ./docker/zscaler-fix:/opt/zscaler-fix:ro
+    command: ["db-streamer"]
+    env_file:
+      - private/local-aws-creds.env
+      - private/notify-api.env
+    environment:
+      - PYTHONPATH=/opt/zscaler-fix
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    restart: always
+    networks:
+      redis:
+      db:
+      apps:
+
   notify-admin:
     image: notifications-admin
     container_name: notify-admin
